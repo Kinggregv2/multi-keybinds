@@ -78,11 +78,8 @@ final class ActionPickerScreen extends Screen {
 	}
 
 	private void pick(final KeyMapping mapping) {
-		if (!this.bind.actions.contains(mapping.getName())) {
-			this.bind.actions.add(mapping.getName());
-			MultiBindManager.changed();
-		}
-
+		this.bind.actions.add(new MultiBind.Step(mapping.getName(), 0));
+		MultiBindManager.changed();
 		this.parent.refreshList();
 		this.minecraft.gui.setScreen(this.parent);
 	}
@@ -102,11 +99,9 @@ final class ActionPickerScreen extends Screen {
 			Arrays.sort(mappings);
 
 			for (KeyMapping mapping : mappings) {
-				if (!ActionPickerScreen.this.bind.actions.contains(mapping.getName())) {
-					ActionEntry entry = new ActionEntry(mapping);
-					this.all.add(entry);
-					this.addEntry(entry);
-				}
+				ActionEntry entry = new ActionEntry(mapping);
+				this.all.add(entry);
+				this.addEntry(entry);
 			}
 		}
 

@@ -3,6 +3,7 @@ package dev.keybindmods.multikeybinds;
 import dev.keybindmods.multikeybinds.screen.MultiBindsScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.components.Button;
@@ -19,6 +20,7 @@ public final class MultiKeybinds implements ClientModInitializer {
 
 		// Other mods register their key mappings during init, so resolve action names once everything is loaded.
 		ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> MultiBindManager.rebuild());
+		ClientTickEvents.START_CLIENT_TICK.register(MultiBindManager::tick);
 
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
 			if (screen instanceof KeyBindsScreen) {

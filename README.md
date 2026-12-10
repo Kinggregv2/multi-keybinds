@@ -8,6 +8,8 @@ Lets one key or mouse button activate any number of actions at once, without unb
 
 Options > Controls > Key Binds > **Multi Keybinds...** — add a trigger key, then add the actions it should activate.
 
+The same action can be added more than once. Each action has a **wait** box: the time in milliseconds before that step runs, counted from the step above it (0 = together with it). Waits are rounded to game ticks (50 ms). If the trigger key is let go before a waiting step runs, that step is pressed as a short tap.
+
 Saved in `config/multikeybinds.json`.
 
 ## Keybind Profiles

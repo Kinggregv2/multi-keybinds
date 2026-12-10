@@ -17,26 +17,49 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.ToggleKeyMapping;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Holds every multi keybind, persists them, and forwards key input to the actions they activate. */
+/**
+ * Holds every multi keybind, persists them, and forwards key input to the actions they activate.
+ *
+ * <p>Steps without a wait behave like the trigger key were bound to the action: clicked on press and held
+ * until release. Steps with a wait fire later, on a client tick; if the trigger key has been let go by
+ * then, the step is a short tap instead.
+ */
 public final class MultiBindManager {
+	public static final int MAX_DELAY_MS = 60_000;
+	private static final int MS_PER_TICK = 50;
 	private static final Logger LOGGER = LoggerFactory.getLogger("multikeybinds");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("multikeybinds.json");
 
 	private static final List<MultiBind> BINDS = new ArrayList<>();
-	private static final Map<InputConstants.Key, List<KeyMapping>> LOOKUP = new HashMap<>();
+	private static final Map<InputConstants.Key, List<Target>> LOOKUP = new HashMap<>();
 	private static final Set<InputConstants.Key> HELD = new HashSet<>();
+	private static final List<Pending> PENDING = new ArrayList<>();
+	private static final List<TapRelease> RELEASES = new ArrayList<>();
 	private static final List<Runnable> LISTENERS = new ArrayList<>();
+	private static long tick;
+
+	/** A resolved step: the mapping and how many ticks after the key press it fires. */
+	private record Target(KeyMapping mapping, int delayTicks) {
+	}
+
+	private record Pending(InputConstants.Key trigger, KeyMapping mapping, long dueTick) {
+	}
+
+	private record TapRelease(KeyMapping mapping, long dueTick) {
+	}
 
 	private MultiBindManager() {
 	}
@@ -48,30 +71,52 @@ public final class MultiBindManager {
 	// ---------------------------------------------------------------- input
 
 	public static void onClick(final InputConstants.Key key) {
-		for (KeyMapping target : targets(key)) {
-			if (!boundKey(target).equals(key)) {
-				KeyMappingAccessor accessor = (KeyMappingAccessor)target;
-				accessor.multikeybinds$setClickCount(accessor.multikeybinds$getClickCount() + 1);
+		List<Target> targets = targets(key);
+		if (targets.isEmpty()) {
+			return;
+		}
+
+		// Vanilla already clicked every action bound directly to this key once; that counts as its first step.
+		List<KeyMapping> clickedByVanilla = null;
+		for (Target target : targets) {
+			if (target.delayTicks != 0) {
+				continue;
 			}
+
+			if (boundKey(target.mapping).equals(key) && (clickedByVanilla == null || !clickedByVanilla.contains(target.mapping))) {
+				if (clickedByVanilla == null) {
+					clickedByVanilla = new ArrayList<>();
+				}
+
+				clickedByVanilla.add(target.mapping);
+				continue;
+			}
+
+			click(target.mapping);
 		}
 	}
 
 	public static void onSet(final InputConstants.Key key, final boolean down) {
+		boolean freshPress = false;
 		if (down) {
-			HELD.add(key);
+			freshPress = HELD.add(key);
 		} else {
 			HELD.remove(key);
 		}
 
-		for (KeyMapping target : targets(key)) {
-			if (boundKey(target).equals(key)) {
-				continue; // vanilla already handled it
-			}
-
+		for (Target target : targets(key)) {
+			boolean ownKey = boundKey(target.mapping).equals(key);
 			if (down) {
-				target.setDown(true);
-			} else if (!heldByAnotherKey(target)) {
-				target.setDown(false);
+				if (target.delayTicks == 0) {
+					if (!ownKey) {
+						target.mapping.setDown(true);
+					}
+				} else if (freshPress) {
+					// Key-repeat events do not restart the sequence.
+					PENDING.add(new Pending(key, target.mapping, tick + target.delayTicks));
+				}
+			} else if (!ownKey && !heldByAnotherKey(target.mapping)) {
+				target.mapping.setDown(false);
 			}
 		}
 
@@ -79,9 +124,9 @@ public final class MultiBindManager {
 			// Vanilla just released every action bound directly to this key;
 			// keep the ones that a still-held trigger key is holding down.
 			for (InputConstants.Key heldKey : HELD) {
-				for (KeyMapping target : targets(heldKey)) {
-					if (boundKey(target).equals(key) && !(target instanceof ToggleKeyMapping)) {
-						target.setDown(true);
+				for (Target target : targets(heldKey)) {
+					if (target.delayTicks == 0 && boundKey(target.mapping).equals(key) && !(target.mapping instanceof ToggleKeyMapping)) {
+						target.mapping.setDown(true);
 					}
 				}
 			}
@@ -91,55 +136,118 @@ public final class MultiBindManager {
 	public static void onSetAll() {
 		HELD.clear();
 
-		for (Map.Entry<InputConstants.Key, List<KeyMapping>> entry : LOOKUP.entrySet()) {
+		for (Map.Entry<InputConstants.Key, List<Target>> entry : LOOKUP.entrySet()) {
 			InputConstants.Key key = entry.getKey();
 			if (key.getType() != InputConstants.Type.KEYBOARD || !InputConstants.isKeyDown(key.getValue())) {
 				continue;
 			}
 
 			HELD.add(key);
-			for (KeyMapping target : entry.getValue()) {
-				if (!(target instanceof ToggleKeyMapping)) {
-					target.setDown(true);
+			for (Target target : entry.getValue()) {
+				if (target.delayTicks == 0 && !(target.mapping instanceof ToggleKeyMapping)) {
+					target.mapping.setDown(true);
 				}
 			}
 		}
 	}
 
+	/** Vanilla released every key (a screen opened or the window lost focus): drop everything still queued. */
 	public static void onReleaseAll() {
 		HELD.clear();
+		PENDING.clear();
+		RELEASES.clear();
 	}
 
-	/** Whether pressing {@code key} activates {@code mapping} through a multi keybind. */
+	/** Runs the steps that are due. Called at the start of every client tick. */
+	public static void tick(final Minecraft minecraft) {
+		tick++;
+		if (PENDING.isEmpty() && RELEASES.isEmpty()) {
+			return;
+		}
+
+		if (minecraft.gui.screen() != null) {
+			cancelQueued();
+			return;
+		}
+
+		for (Iterator<TapRelease> iterator = RELEASES.iterator(); iterator.hasNext();) {
+			TapRelease release = iterator.next();
+			if (release.dueTick <= tick) {
+				iterator.remove();
+				if (!heldByAnotherKey(release.mapping)) {
+					release.mapping.setDown(false);
+				}
+			}
+		}
+
+		for (Iterator<Pending> iterator = PENDING.iterator(); iterator.hasNext();) {
+			Pending pending = iterator.next();
+			if (pending.dueTick <= tick) {
+				iterator.remove();
+				click(pending.mapping);
+				pending.mapping.setDown(true);
+				if (!HELD.contains(pending.trigger)) {
+					// The trigger key is no longer held, so this step is a tap: let go again next tick.
+					RELEASES.add(new TapRelease(pending.mapping, tick + 1));
+				}
+			}
+		}
+	}
+
+	/** Whether pressing {@code key} activates {@code mapping} right away through a multi keybind. */
 	public static boolean triggers(final InputConstants.Key key, final KeyMapping mapping) {
-		return targets(key).contains(mapping);
-	}
-
-	private static List<KeyMapping> targets(final InputConstants.Key key) {
-		if (LOOKUP.isEmpty()) {
-			return Collections.emptyList();
-		}
-
-		List<KeyMapping> targets = LOOKUP.get(key);
-		return targets == null ? Collections.emptyList() : targets;
-	}
-
-	private static boolean heldByAnotherKey(final KeyMapping target) {
-		if (HELD.isEmpty()) {
-			return false;
-		}
-
-		if (HELD.contains(boundKey(target))) {
-			return true;
-		}
-
-		for (InputConstants.Key heldKey : HELD) {
-			if (targets(heldKey).contains(target)) {
+		for (Target target : targets(key)) {
+			if (target.delayTicks == 0 && target.mapping == mapping) {
 				return true;
 			}
 		}
 
 		return false;
+	}
+
+	private static void click(final KeyMapping mapping) {
+		KeyMappingAccessor accessor = (KeyMappingAccessor)mapping;
+		accessor.multikeybinds$setClickCount(accessor.multikeybinds$getClickCount() + 1);
+	}
+
+	private static List<Target> targets(final InputConstants.Key key) {
+		if (LOOKUP.isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		List<Target> targets = LOOKUP.get(key);
+		return targets == null ? Collections.emptyList() : targets;
+	}
+
+	private static boolean heldByAnotherKey(final KeyMapping mapping) {
+		if (HELD.isEmpty()) {
+			return false;
+		}
+
+		if (HELD.contains(boundKey(mapping))) {
+			return true;
+		}
+
+		for (InputConstants.Key heldKey : HELD) {
+			for (Target target : targets(heldKey)) {
+				if (target.mapping == mapping) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	private static void cancelQueued() {
+		for (TapRelease release : RELEASES) {
+			if (!heldByAnotherKey(release.mapping)) {
+				release.mapping.setDown(false);
+			}
+		}
+
+		RELEASES.clear();
+		PENDING.clear();
 	}
 
 	private static InputConstants.Key boundKey(final KeyMapping mapping) {
@@ -150,6 +258,7 @@ public final class MultiBindManager {
 
 	/** Rebuilds the key -> actions lookup from the current list of multi keybinds. */
 	public static void rebuild() {
+		cancelQueued();
 		LOOKUP.clear();
 		HELD.clear();
 
@@ -158,11 +267,16 @@ public final class MultiBindManager {
 				continue;
 			}
 
-			List<KeyMapping> targets = LOOKUP.computeIfAbsent(bind.key, k -> new ArrayList<>());
-			for (String action : bind.actions) {
-				KeyMapping mapping = KeyMapping.get(action);
-				if (mapping != null && !targets.contains(mapping)) {
-					targets.add(mapping);
+			List<Target> targets = LOOKUP.computeIfAbsent(bind.key, k -> new ArrayList<>());
+			int delayTicks = 0;
+			for (MultiBind.Step step : bind.actions) {
+				if (step.delayMs > 0) {
+					delayTicks += Math.max(1, Math.round(step.delayMs / (float)MS_PER_TICK));
+				}
+
+				KeyMapping mapping = KeyMapping.get(step.action);
+				if (mapping != null) {
+					targets.add(new Target(mapping, delayTicks));
 				}
 			}
 		}
@@ -181,13 +295,27 @@ public final class MultiBindManager {
 		LISTENERS.add(listener);
 	}
 
+	public static int clampDelay(final int delayMs) {
+		return Math.max(0, Math.min(MAX_DELAY_MS, delayMs));
+	}
+
 	public static JsonObject toJson() {
 		JsonArray array = new JsonArray();
 		for (MultiBind bind : BINDS) {
 			JsonObject object = new JsonObject();
 			object.addProperty("key", bind.key.getName());
 			JsonArray actions = new JsonArray();
-			bind.actions.forEach(actions::add);
+			for (MultiBind.Step step : bind.actions) {
+				if (step.delayMs == 0) {
+					actions.add(step.action);
+				} else {
+					JsonObject stepObject = new JsonObject();
+					stepObject.addProperty("action", step.action);
+					stepObject.addProperty("delay", step.delayMs);
+					actions.add(stepObject);
+				}
+			}
+
 			object.add("actions", actions);
 			array.add(object);
 		}
@@ -208,9 +336,12 @@ public final class MultiBindManager {
 			JsonObject object = element.getAsJsonObject();
 			MultiBind bind = new MultiBind(parseKey(object.get("key").getAsString()));
 			for (JsonElement action : object.getAsJsonArray("actions")) {
-				String name = action.getAsString();
-				if (!bind.actions.contains(name)) {
-					bind.actions.add(name);
+				if (action.isJsonObject()) {
+					JsonObject stepObject = action.getAsJsonObject();
+					int delay = stepObject.has("delay") ? stepObject.get("delay").getAsInt() : 0;
+					bind.actions.add(new MultiBind.Step(stepObject.get("action").getAsString(), clampDelay(delay)));
+				} else {
+					bind.actions.add(new MultiBind.Step(action.getAsString(), 0));
 				}
 			}
 

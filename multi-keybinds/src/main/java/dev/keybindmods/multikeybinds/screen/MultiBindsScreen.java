@@ -7,9 +7,12 @@ import java.util.List;
 import java.util.Objects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -30,6 +33,9 @@ public final class MultiBindsScreen extends Screen {
 	private static final Component REMOVE = Component.translatable("multikeybinds.remove");
 	private static final Component ADD_ACTION = Component.translatable("multikeybinds.add_action");
 	private static final Component NO_ACTIONS = Component.translatable("multikeybinds.no_actions").withStyle(ChatFormatting.GRAY);
+	private static final Component DELAY_LABEL = Component.translatable("multikeybinds.delay");
+	private static final Component DELAY_UNIT = Component.translatable("multikeybinds.delay.unit");
+	private static final Component DELAY_TOOLTIP = Component.translatable("multikeybinds.delay.tooltip");
 	private static final int GRAY = 0xFFA0A0A0;
 
 	private final Screen parent;
@@ -139,8 +145,8 @@ public final class MultiBindsScreen extends Screen {
 					this.addEntry(new TextEntry(NO_ACTIONS));
 				}
 
-				for (String action : bind.actions) {
-					this.addEntry(new ActionEntry(this, bind, action));
+				for (MultiBind.Step step : bind.actions) {
+					this.addEntry(new ActionEntry(this, bind, step));
 				}
 			}
 
@@ -227,17 +233,35 @@ public final class MultiBindsScreen extends Screen {
 	private final class ActionEntry extends Entry {
 		private final BindList owner;
 		private final Component label;
+		private final EditBox delayBox;
 		private final Button removeButton;
 
-		ActionEntry(final BindList owner, final MultiBind bind, final String action) {
+		ActionEntry(final BindList owner, final MultiBind bind, final MultiBind.Step step) {
 			Objects.requireNonNull(MultiBindsScreen.this);
 			this.owner = owner;
-			Component name = KeyMapping.get(action) != null
-				? Component.translatable(action)
-				: Component.translatable("multikeybinds.missing_action", action).withStyle(ChatFormatting.GRAY);
-			this.label = Component.literal("    → ").append(name);
+			Component name = KeyMapping.get(step.action) != null
+				? Component.translatable(step.action)
+				: Component.translatable("multikeybinds.missing_action", step.action).withStyle(ChatFormatting.GRAY);
+			this.label = Component.literal("    \u2192 ").append(name);
+			this.delayBox = new EditBox(MultiBindsScreen.this.font, 0, 0, 40, 16, DELAY_LABEL);
+			this.delayBox.setMaxLength(5);
+			this.delayBox.setValue(Integer.toString(step.delayMs));
+			this.delayBox.setTooltip(Tooltip.create(DELAY_TOOLTIP));
+			this.delayBox.setResponder(value -> {
+				String digits = value.replaceAll("[^0-9]", "");
+				if (!digits.equals(value)) {
+					this.delayBox.setValue(digits);
+					return;
+				}
+
+				int delayMs = digits.isEmpty() ? 0 : MultiBindManager.clampDelay(Integer.parseInt(digits));
+				if (delayMs != step.delayMs) {
+					step.delayMs = delayMs;
+					MultiBindManager.changed();
+				}
+			});
 			this.removeButton = Button.builder(REMOVE, button -> {
-				bind.actions.remove(action);
+				bind.actions.remove(step);
 				MultiBindManager.changed();
 				owner.rebuild();
 			}).bounds(0, 0, 50, 20).build();
@@ -245,19 +269,28 @@ public final class MultiBindsScreen extends Screen {
 
 		@Override
 		public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
-			this.removeButton.setPosition(this.owner.buttonsRight() - this.removeButton.getWidth(), this.getContentY() - 2);
+			Font font = MultiBindsScreen.this.font;
+			int textY = this.getContentYMiddle() - 9 / 2;
+			int removeX = this.owner.buttonsRight() - this.removeButton.getWidth();
+			int unitX = removeX - 5 - font.width(DELAY_UNIT);
+			int boxX = unitX - 3 - this.delayBox.getWidth();
+			this.removeButton.setPosition(removeX, this.getContentY() - 2);
 			this.removeButton.extractRenderState(graphics, mouseX, mouseY, a);
-			graphics.text(MultiBindsScreen.this.font, this.label, this.getContentX(), this.getContentYMiddle() - 9 / 2, -1);
+			this.delayBox.setPosition(boxX, this.getContentY());
+			this.delayBox.extractRenderState(graphics, mouseX, mouseY, a);
+			graphics.text(font, DELAY_UNIT, unitX, textY, GRAY);
+			graphics.text(font, DELAY_LABEL, boxX - 4 - font.width(DELAY_LABEL), textY, GRAY);
+			graphics.text(font, this.label, this.getContentX(), textY, -1);
 		}
 
 		@Override
 		public List<? extends GuiEventListener> children() {
-			return List.of(this.removeButton);
+			return List.of(this.delayBox, this.removeButton);
 		}
 
 		@Override
 		public List<? extends NarratableEntry> narratables() {
-			return List.of(this.removeButton);
+			return List.of(this.delayBox, this.removeButton);
 		}
 	}
 
