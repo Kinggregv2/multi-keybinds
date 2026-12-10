@@ -1,0 +1,8 @@
+base {
+	archivesName = 'keybind-profiles'
+}
+
+dependencies {
+	// Optional integration: only used when Multi Keybinds is installed.
+	compileOnly project(':multi-keybinds')
+}

@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "dev.keybindmods.multikeybinds.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"KeyMappingAccessor",
+		"KeyMappingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

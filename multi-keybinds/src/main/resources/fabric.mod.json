@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "multikeybinds",
+	"version": "${version}",
+	"name": "Multi Keybinds",
+	"description": "Lets one key or mouse button activate any number of actions at once, without unbinding the actions' own keys.",
+	"authors": [],
+	"license": "GPL-3.0-or-later",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.keybindmods.multikeybinds.MultiKeybinds"
+		]
+	},
+	"mixins": [
+		"multikeybinds.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"keybindprofiles": "*"
+	}
+}

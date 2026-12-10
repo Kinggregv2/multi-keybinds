@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "keybindprofiles",
+	"version": "${version}",
+	"name": "Keybind Profiles",
+	"description": "Save your key binds as named profiles and switch between them from the Key Binds screen or with a hotkey. Stores Multi Keybinds setups per profile when that mod is installed.",
+	"authors": [],
+	"license": "GPL-3.0-or-later",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.keybindmods.keybindprofiles.KeybindProfiles"
+		]
+	},
+	"mixins": [
+		"keybindprofiles.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"multikeybinds": "*"
+	}
+}

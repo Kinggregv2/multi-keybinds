@@ -1,0 +1,20 @@
+{
+	"key.category.keybindprofiles.main": "Keybind Profiles",
+	"key.keybindprofiles.next": "Next Keybind Profile",
+	"key.keybindprofiles.previous": "Previous Keybind Profile",
+	"key.keybindprofiles.open": "Open Keybind Profiles",
+	"keybindprofiles.title": "Keybind Profiles",
+	"keybindprofiles.open": "Profile: %s",
+	"keybindprofiles.open.tooltip": "Switch, create or delete keybind profiles",
+	"keybindprofiles.switched": "Keybind profile: %s",
+	"keybindprofiles.active": "Active",
+	"keybindprofiles.name_hint": "Profile name",
+	"keybindprofiles.create": "Create",
+	"keybindprofiles.create.tooltip": "Save the current key binds as a new profile with this name and switch to it",
+	"keybindprofiles.rename": "Rename",
+	"keybindprofiles.rename.tooltip": "Rename the selected profile to this name",
+	"keybindprofiles.switch": "Switch To",
+	"keybindprofiles.delete": "Delete",
+	"keybindprofiles.delete.title": "Delete keybind profile?",
+	"keybindprofiles.delete.message": "\"%s\" and its key binds will be lost."
+}

@@ -1,0 +1,15 @@
+{
+	"multikeybinds.title": "Multi Keybinds",
+	"multikeybinds.open": "Multi Keybinds...",
+	"multikeybinds.open.tooltip": "Make one key activate several actions at once",
+	"multikeybinds.add_trigger": "Add Trigger Key",
+	"multikeybinds.add_action": "+ Action",
+	"multikeybinds.remove": "Remove",
+	"multikeybinds.trigger": "Trigger key",
+	"multikeybinds.empty": "No multi keybinds yet. Press \"Add Trigger Key\" to create one.",
+	"multikeybinds.no_actions": "No actions yet",
+	"multikeybinds.missing_action": "%s (not installed)",
+	"multikeybinds.picker.title": "Choose an action for %s",
+	"multikeybinds.picker.search": "Search actions...",
+	"multikeybinds.picker.unbound_trigger": "this trigger"
+}
