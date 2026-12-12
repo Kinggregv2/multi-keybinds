@@ -5,7 +5,7 @@ plugins {
 }
 
 val branch: String = project.parent!!.name
-val mc: String = sc.current.version
+val mc: String = sc.current.project // Ornithe's version id (sc.current.version is the comparable form)
 val modVersion = rootProject.file("../gradle.properties").readLines()
     .first { it.startsWith("mod_version=") }.substringAfter("=").let { providers.gradleProperty("mod_version").orNull ?: it }
 
@@ -58,6 +58,11 @@ dependencies {
 }
 
 loom {
+    if (sc.current.parsed < "1.3") {
+        // Client and server were separate games before 1.3; these mods only need the client.
+        clientOnlyMinecraftJar()
+    }
+
     runConfigs.all {
         runDir = "../../../run/$mc"
         if (mc.startsWith("1.7.")) {

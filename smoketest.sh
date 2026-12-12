@@ -19,7 +19,7 @@ for v in "$@"; do
   rm -f "$log"
   # versions before 1.14 are built by the Ornithe build in legacy/
   dir=.
-  grep -q "^    \"$v\",$" legacy/settings.gradle.kts && dir=legacy
+  grep -q "^    \"$v\" to " legacy/settings.gradle.kts && dir=legacy
   (cd $dir && timeout ${SMOKE_TIMEOUT:-600} ./gradlew ":keybind-profiles:$v:runClient" -Psmoketest --no-parallel -q) > "$log" 2>&1 &
   run=$!
   # With SMOKE_SHOTS=1, save a screenshot of each mod screen (needs xwd and ImageMagick)
