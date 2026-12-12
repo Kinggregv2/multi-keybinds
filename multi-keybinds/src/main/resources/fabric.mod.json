@@ -16,10 +16,10 @@
 		"multikeybinds.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": "*"
+		"fabricloader": ">=${loader}",
+		"minecraft": "${minecraft}",
+		"java": ">=${java}",
+		"keybindmodslib": "*"
 	},
 	"suggests": {
 		"keybindprofiles": "*"

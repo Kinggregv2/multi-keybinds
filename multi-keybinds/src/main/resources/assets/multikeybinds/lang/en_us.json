@@ -14,5 +14,6 @@
 	"multikeybinds.missing_action": "%s (not installed)",
 	"multikeybinds.picker.title": "Choose an action for %s",
 	"multikeybinds.picker.search": "Search actions...",
-	"multikeybinds.picker.unbound_trigger": "this trigger"
+	"multikeybinds.picker.unbound_trigger": "this trigger",
+	"multikeybinds.unbound": "Not bound"
 }

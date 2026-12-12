@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "dev.keybindmods.lib.mixin",
+	"compatibilityLevel": "${java_level}",
+	"client": [
+		"ScreenAccess"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

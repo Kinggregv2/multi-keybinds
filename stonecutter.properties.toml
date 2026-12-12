@@ -1,0 +1,9 @@
+# Settings for each Minecraft version node. See https://stonecutter.kikugie.dev/wiki/config/properties
+deps.fabric_loader = "0.20.1"
+loomx.loom_version = "1.19-SNAPSHOT"
+
+["26.3"]
+# Minecraft versions the jars built on this node work with (fabric.mod.json syntax)
+mod.mc_compat = "~26.3"
+# Every release the jars are published for (one builds.json entry each)
+mod.mc_releases = ["26.3"]

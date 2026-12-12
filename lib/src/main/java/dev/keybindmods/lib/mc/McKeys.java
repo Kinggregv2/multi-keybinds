@@ -1,0 +1,61 @@
+package dev.keybindmods.lib.mc;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+
+/** Key and key mapping helpers for this version. */
+public final class McKeys {
+	private McKeys() {
+	}
+
+	public static boolean isKeyboardKeyDown(final InputConstants.Key key) {
+		//? if >=1.21.9 {
+		if (key.getType() != InputConstants.Type.KEYBOARD) {
+		//?} else
+		/*if (key.getType() != InputConstants.Type.KEYSYM) {*/
+			return false;
+		}
+
+		//? if >=26.1 {
+		return InputConstants.isKeyDown(key.getValue());
+		//?} else if >=1.21.9 {
+		/*return InputConstants.isKeyDown(Mc.client().getWindow(), key.getValue());
+		*///?} else
+		/*return InputConstants.isKeyDown(Mc.client().getWindow().getWindow(), key.getValue());*/
+	}
+
+	/** A new, unbound key mapping. */
+	public static KeyMapping newMapping(final String name, final String category, final String modId) {
+		//? if >=1.21.9 {
+		return new KeyMapping(name, InputConstants.UNKNOWN.getValue(), category(modId));
+		//?} else
+		/*return new KeyMapping(name, InputConstants.UNKNOWN.getValue(), category);*/
+	}
+
+	//? if >=1.21.9 {
+	private static final java.util.Map<String, KeyMapping.Category> CATEGORIES = new java.util.HashMap<String, KeyMapping.Category>();
+
+	private static KeyMapping.Category category(final String modId) {
+		KeyMapping.Category category = CATEGORIES.get(modId);
+		if (category == null) {
+			category = KeyMapping.Category.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(modId, "main"));
+			CATEGORIES.put(modId, category);
+		}
+
+		return category;
+	}
+	//?}
+
+	/** Presses every mapping whose key is physically held (after a screen closed or binds changed). */
+	public static void setAll() {
+		KeyMapping.setAll();
+	}
+
+	/** The translated name of the category the mapping is listed under. */
+	public static String categoryName(final KeyMapping mapping) {
+		//? if >=1.21.9 {
+		return mapping.getCategory().label().getString();
+		//?} else
+		/*return Mc.INSTANCE.translate(mapping.getCategory());*/
+	}
+}
