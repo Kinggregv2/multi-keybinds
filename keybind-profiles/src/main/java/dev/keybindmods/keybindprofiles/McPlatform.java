@@ -2,19 +2,17 @@ package dev.keybindmods.keybindprofiles;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.keybindmods.keybindprofiles.core.Platform;
+import dev.keybindmods.lib.Log;
 import dev.keybindmods.lib.mc.Mc;
 import dev.keybindmods.lib.mc.McKeys;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /** {@link Platform} for this Minecraft version. */
 final class McPlatform implements Platform {
 	static final McPlatform INSTANCE = new McPlatform();
-	private static final Logger LOGGER = LoggerFactory.getLogger(KeybindProfiles.MOD_ID);
 
 	private McPlatform() {
 	}
@@ -84,6 +82,6 @@ final class McPlatform implements Platform {
 
 	@Override
 	public void warn(final String message, final Throwable error) {
-		LOGGER.warn(message, error);
+		Log.warn(KeybindProfiles.MOD_ID, message, error);
 	}
 }

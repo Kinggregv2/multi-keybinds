@@ -1,23 +1,19 @@
 package dev.keybindmods.multikeybinds;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.keybindmods.lib.Log;
 import dev.keybindmods.lib.mc.Mc;
 import dev.keybindmods.lib.mc.McKeys;
 import dev.keybindmods.multikeybinds.core.Platform;
-import dev.keybindmods.multikeybinds.mixin.KeyMappingAccessor;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.ToggleKeyMapping;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /** {@link Platform} for this Minecraft version. */
 public final class McPlatform implements Platform {
 	public static final McPlatform INSTANCE = new McPlatform();
-	private static final Logger LOGGER = LoggerFactory.getLogger(MultiKeybinds.MOD_ID);
 
 	private McPlatform() {
 	}
@@ -29,28 +25,27 @@ public final class McPlatform implements Platform {
 
 	@Override
 	public Object mapping(final String id) {
-		return KeyMapping.get(id);
+		return McKeys.get(id);
 	}
 
 	@Override
 	public String boundKey(final Object mapping) {
-		return ((KeyMappingAccessor)mapping).multikeybinds$getKey().getName();
+		return McKeys.boundKey((KeyMapping)mapping).getName();
 	}
 
 	@Override
 	public void click(final Object mapping) {
-		KeyMappingAccessor accessor = (KeyMappingAccessor)mapping;
-		accessor.multikeybinds$setClickCount(accessor.multikeybinds$getClickCount() + 1);
+		McKeys.click((KeyMapping)mapping);
 	}
 
 	@Override
 	public void setDown(final Object mapping, final boolean down) {
-		((KeyMapping)mapping).setDown(down);
+		McKeys.setDown((KeyMapping)mapping, down);
 	}
 
 	@Override
 	public boolean isToggle(final Object mapping) {
-		return mapping instanceof ToggleKeyMapping;
+		return McKeys.isToggle((KeyMapping)mapping);
 	}
 
 	@Override
@@ -66,7 +61,7 @@ public final class McPlatform implements Platform {
 
 	@Override
 	public void warn(final String message, final Throwable error) {
-		LOGGER.warn(message, error);
+		Log.warn(MultiKeybinds.MOD_ID, message, error);
 	}
 
 	@Override

@@ -9,21 +9,22 @@ import org.spongepowered.asm.mixin.Shadow;
 /** Lets the mods add buttons to any screen. */
 @Mixin(Screen.class)
 public abstract class ScreenAccess implements McButtons.WidgetAdder {
-	//? if >=1.17 {
+	//? if >=1.19.3 {
 	@Shadow
 	protected abstract <T extends net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable & net.minecraft.client.gui.narration.NarratableEntry> T addRenderableWidget(T widget);
-
-	@Override
-	public void keybindmodslib$addButton(final Button button) {
-		this.addRenderableWidget(button);
-	}
-	//?} else {
+	//?} else if >=1.17 {
+	/*@Shadow
+	protected abstract <T extends net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Widget & net.minecraft.client.gui.narration.NarratableEntry> T addRenderableWidget(T widget);
+	*///?} else {
 	/*@Shadow
 	protected abstract <T extends net.minecraft.client.gui.components.AbstractWidget> T addButton(T widget);
+	*///?}
 
 	@Override
 	public void keybindmodslib$addButton(final Button button) {
-		this.addButton(button);
+		//? if >=1.17 {
+		this.addRenderableWidget(button);
+		//?} else
+		/*this.addButton(button);*/
 	}
-	*///?}
 }

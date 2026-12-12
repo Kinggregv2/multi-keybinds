@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Adds the "Profile: ..." button to the key binds screen. */
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
-	//? if >=1.21.9 {
+	//? if >=1.21.11 {
 	@Inject(method = "init(II)V", at = @At("TAIL"))
 	private void keybindprofiles$init(final int width, final int height, final CallbackInfo ci) {
 	//?} else {

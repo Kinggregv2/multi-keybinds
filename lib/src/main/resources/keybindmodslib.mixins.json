@@ -3,6 +3,7 @@
 	"package": "dev.keybindmods.lib.mixin",
 	"compatibilityLevel": "${java_level}",
 	"client": [
+		"KeyMappingAccess",
 		"ScreenAccess"
 	],
 	"injectors": {

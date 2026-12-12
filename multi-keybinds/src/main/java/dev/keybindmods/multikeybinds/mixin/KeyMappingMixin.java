@@ -65,7 +65,7 @@ public abstract class KeyMappingMixin {
 	}
 	*///?}
 
-	//? if >=1.21.9 {
+	//? if >=26.2 {
 	@Inject(method = "matches(Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z", at = @At("RETURN"), cancellable = true)
 	private void multikeybinds$matchesInput(final InputConstants.Key key, final CallbackInfoReturnable<Boolean> cir) {
 		if (!cir.getReturnValueZ() && MultiBindManager.triggers(key.getName(), this)) {
