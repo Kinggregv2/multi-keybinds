@@ -7,3 +7,4 @@ versions/
 */versions/
 .kotlin/
 run/
+dist/

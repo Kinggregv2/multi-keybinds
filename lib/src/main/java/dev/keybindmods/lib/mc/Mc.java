@@ -83,12 +83,13 @@ public final class Mc implements Host {
 
 	@Override
 	public String translate(final String key, final Object... args) {
-		return I18n.get(key, args);
+		String text = I18n.get(key, args);
+		return text.equals(key) && dev.keybindmods.lib.Lang.get(key) != null ? dev.keybindmods.lib.Lang.format(key, args) : text;
 	}
 
 	@Override
 	public boolean hasTranslation(final String key) {
-		return !I18n.get(key).equals(key);
+		return !I18n.get(key).equals(key) || dev.keybindmods.lib.Lang.get(key) != null;
 	}
 
 	@Override

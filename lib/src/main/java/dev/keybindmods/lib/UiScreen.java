@@ -73,7 +73,7 @@ public abstract class UiScreen {
 	// ---------------------------------------------------------------- drawing
 
 	public void render(final Gfx gfx, final int mx, final int my) {
-		gfx.fill(0, 0, this.width, this.height, 0xC0101010);
+		gfx.fill(0, 0, this.width, this.height, 0xE0101010);
 		gfx.text(this.title, (this.width - gfx.width(this.title)) / 2, 8, Ui.WHITE);
 		for (ScrollList list : this.lists) {
 			list.render(gfx, mx, my);

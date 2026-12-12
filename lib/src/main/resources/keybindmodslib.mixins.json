@@ -4,6 +4,7 @@
 	"compatibilityLevel": "${java_level}",
 	"client": [
 		"KeyMappingAccess",
+		"LanguageFallback",
 		"ScreenAccess"
 	],
 	"injectors": {

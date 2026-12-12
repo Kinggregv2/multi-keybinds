@@ -11,10 +11,24 @@ if [ -z "$DISPLAY" ]; then
   sleep 2
 fi
 export LIBGL_ALWAYS_SOFTWARE=1
+# 26.x creates its window through SDL; EGL finds a software OpenGL config where GLX may not
+export SDL_VIDEO_FORCE_EGL=1
 status=0
 for v in "$@"; do
   log=build/smoketest/$v.log
-  timeout 900 ./gradlew ":keybind-profiles:$v:runClient" -Psmoketest --no-parallel -q > "$log" 2>&1
+  rm -f "$log"
+  timeout ${SMOKE_TIMEOUT:-600} ./gradlew ":keybind-profiles:$v:runClient" -Psmoketest --no-parallel -q > "$log" 2>&1 &
+  run=$!
+  # With SMOKE_SHOTS=1, save a screenshot of each mod screen (needs xwd and ImageMagick)
+  while kill -0 $run 2>/dev/null; do
+    sleep 1
+    if [ -n "$SMOKE_SHOTS" ]; then
+      for s in $(grep -o 'showing [A-Za-z]*' "$log" 2>/dev/null | cut -d' ' -f2); do
+        shot=build/smoketest/$v-$s.png
+        [ -f "$shot" ] || { sleep 1; xwd -root | convert xwd:- "$shot"; }
+      done
+    fi
+  done
   if grep -q "keybindmods smoke test\] OK" "$log"; then
     echo "PASS $v"
   else
