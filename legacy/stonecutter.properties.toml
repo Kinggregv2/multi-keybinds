@@ -1,0 +1,6 @@
+deps.fabric_loader = "0.20.1"
+
+["1.12.2"]
+mod.mc_compat = "1.12.2"
+mod.mc_releases = ["1.12.2"]
+deps.feather = "2"

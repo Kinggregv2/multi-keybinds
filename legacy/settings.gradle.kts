@@ -1,0 +1,32 @@
+// Separate build for Minecraft versions before 1.14, on Ornithe (Fabric Loader + Ornithe's mappings).
+// It reuses the version-neutral code of the main build; only the per-version glue lives here.
+pluginManagement {
+    repositories {
+        maven("https://maven.fabricmc.net/") { name = "Fabric" }
+        maven("https://maven.ornithemc.net/releases") { name = "Ornithe Releases" }
+        maven("https://maven.ornithemc.net/snapshots") { name = "Ornithe Snapshots" }
+        maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id("dev.kikugie.stonecutter") version "0.10.1"
+}
+
+val nodes = listOf(
+    "1.12.2",
+)
+
+stonecutter {
+    create(rootProject) {
+        versions(nodes)
+        vcsVersion = "1.12.2"
+        branch("lib") { inherit() }
+        branch("multi-keybinds") { inherit() }
+        branch("keybind-profiles") { inherit() }
+    }
+}
+
+rootProject.name = "keybind-mods-legacy"

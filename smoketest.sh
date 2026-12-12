@@ -1,11 +1,11 @@
 #!/bin/bash
 # Launches Minecraft with both mods for each given version (headless, software OpenGL),
 # opens every mod screen, and reports PASS/FAIL per version.
-# Needs Xvfb and Mesa. Usage: ./smoketest.sh 26.3 1.21.1 ...   (logs in build/smoketest/)
+# Needs Xvfb, Mesa and (for versions before 1.13) xrandr. Usage: ./smoketest.sh 26.3 1.21.1 ...   (logs in build/smoketest/)
 cd "$(dirname "$0")"
 mkdir -p build/smoketest
 if [ -z "$DISPLAY" ]; then
-  Xvfb :97 -screen 0 1280x720x24 +extension GLX +render -noreset >/dev/null 2>&1 &
+  Xvfb :97 -screen 0 1280x720x24 +extension GLX +extension RANDR +render -noreset >/dev/null 2>&1 &
   XVFB=$!
   export DISPLAY=:97
   sleep 2
@@ -17,7 +17,10 @@ status=0
 for v in "$@"; do
   log=build/smoketest/$v.log
   rm -f "$log"
-  timeout ${SMOKE_TIMEOUT:-600} ./gradlew ":keybind-profiles:$v:runClient" -Psmoketest --no-parallel -q > "$log" 2>&1 &
+  # versions before 1.14 are built by the Ornithe build in legacy/
+  dir=.
+  grep -q "^    \"$v\",$" legacy/settings.gradle.kts && dir=legacy
+  (cd $dir && timeout ${SMOKE_TIMEOUT:-600} ./gradlew ":keybind-profiles:$v:runClient" -Psmoketest --no-parallel -q) > "$log" 2>&1 &
   run=$!
   # With SMOKE_SHOTS=1, save a screenshot of each mod screen (needs xwd and ImageMagick)
   while kill -0 $run 2>/dev/null; do
