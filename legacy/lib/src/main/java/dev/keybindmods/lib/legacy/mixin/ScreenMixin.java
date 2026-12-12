@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Runs the action of buttons added with {@link McButtons#add}; vanilla screens would treat them as their own. */
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
+	//? if <1.13 {
 	@Inject(method = "buttonClicked", at = @At("HEAD"), cancellable = true)
 	private void keybindmodslib$buttonClicked(final ButtonWidget button, final CallbackInfo ci) {
 		if (button instanceof McButtons.ActionButton) {
@@ -18,4 +19,5 @@ public abstract class ScreenMixin {
 			((McButtons.ActionButton)button).onPress.run();
 		}
 	}
+	//?}
 }

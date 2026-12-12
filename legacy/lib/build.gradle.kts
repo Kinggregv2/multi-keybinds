@@ -22,6 +22,9 @@ sourceSets.main {
     java {
         srcDir(main.resolve("$branch/src/main/java"))
         include("$pkg/*.java".takeIf { branch == "lib" } ?: "$pkg/core/**", "$pkg/api/**", "$pkg/legacy/**")
+        if (sc.current.parsed >= "1.13") {
+            exclude("$pkg/legacy/KeyCodes.java") // LWJGL 2 key codes
+        }
     }
     resources {
         srcDir(main.resolve("$branch/src/main/resources"))

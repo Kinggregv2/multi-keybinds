@@ -10,7 +10,7 @@ public final class McButtons {
 	private McButtons() {
 	}
 
-	/** A button that runs its own action; {@code ScreenMixin} routes clicks to it. */
+	/** A button that runs its own action. */
 	public static final class ActionButton extends ButtonWidget {
 		public final Runnable onPress;
 
@@ -18,6 +18,13 @@ public final class McButtons {
 			super(0x6B6D0000 + (label.hashCode() & 0xFFFF), x, y, width, 20, label);
 			this.onPress = onPress;
 		}
+
+		//? if >=1.13 {
+		/*@Override
+		public void click(final double x, final double y) {
+			this.onPress.run();
+		}
+		*///?}
 	}
 
 	/** The screen that lists every key bind. */
@@ -29,6 +36,9 @@ public final class McButtons {
 	public static ButtonWidget add(final Screen screen, final int x, final int y, final int width, final String label, final Runnable onPress) {
 		int left = x < 0 ? screen.width + x - width : x;
 		ActionButton button = new ActionButton(left, y, width, label, onPress);
+		//? if >=1.13 {
+		/*((ScreenAccess)screen).keybindmodslib$addButton(button);
+		*///?} else
 		((ScreenAccess)screen).keybindmodslib$buttons().add(button);
 		return button;
 	}

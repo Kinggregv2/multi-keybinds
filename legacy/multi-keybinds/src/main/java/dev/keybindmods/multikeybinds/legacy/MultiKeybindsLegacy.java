@@ -1,7 +1,6 @@
 package dev.keybindmods.multikeybinds.legacy;
 
 import dev.keybindmods.lib.Lang;
-import dev.keybindmods.lib.legacy.KeyCodes;
 import dev.keybindmods.lib.legacy.Mc;
 import dev.keybindmods.lib.legacy.McKeys;
 import dev.keybindmods.lib.legacy.SmokeTest;
@@ -59,12 +58,10 @@ public final class MultiKeybindsLegacy {
 			// clear earlier presses
 		}
 
-		int g = KeyCodes.code("key.keyboard.g");
-		KeyBinding.set(g, true);
-		KeyBinding.click(g);
+		McKeys.press("key.keyboard.g", true);
 		boolean down = McKeys.isDown(jump) && McKeys.isDown(attack);
 		boolean clicked = jump.consumeClick();
-		KeyBinding.set(g, false);
+		McKeys.press("key.keyboard.g", false);
 		boolean released = !McKeys.isDown(jump) && !McKeys.isDown(attack);
 		MultiBindManager.binds().remove(bind);
 		MultiBindManager.rebuild();

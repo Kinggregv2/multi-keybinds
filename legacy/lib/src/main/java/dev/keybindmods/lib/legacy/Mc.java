@@ -4,11 +4,9 @@ import dev.keybindmods.lib.Host;
 import dev.keybindmods.lib.Lang;
 import dev.keybindmods.lib.UiScreen;
 import java.io.File;
-import java.util.Locale;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.options.GameOptions;
 
 /** The Minecraft-version-specific bits both mods share, for versions before 1.14. */
 public final class Mc implements Host {
@@ -59,13 +57,7 @@ public final class Mc implements Host {
 
 	@Override
 	public String keyDisplayName(final String name) {
-		Integer code = KeyCodes.code(name);
-		if (code == null) {
-			String shortName = name.substring(name.lastIndexOf('.') + 1);
-			return shortName.isEmpty() ? name : shortName.toUpperCase(Locale.ROOT) + "?";
-		}
-
-		return GameOptions.getKeyName(code);
+		return McKeys.keyDisplayName(name);
 	}
 
 	@Override

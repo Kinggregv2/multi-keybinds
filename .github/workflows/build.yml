@@ -19,3 +19,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build every version
         run: ./gradlew build --no-parallel
+      - name: Build every version before 1.14 (Ornithe)
+        working-directory: legacy
+        run: ./gradlew build --no-parallel

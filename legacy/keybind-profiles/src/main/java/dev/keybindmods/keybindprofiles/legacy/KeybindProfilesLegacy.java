@@ -4,7 +4,6 @@ import dev.keybindmods.keybindprofiles.core.Profile;
 import dev.keybindmods.keybindprofiles.core.ProfileManager;
 import dev.keybindmods.keybindprofiles.core.ProfilesUi;
 import dev.keybindmods.lib.Lang;
-import dev.keybindmods.lib.legacy.KeyCodes;
 import dev.keybindmods.lib.legacy.Mc;
 import dev.keybindmods.lib.legacy.McKeys;
 import dev.keybindmods.lib.legacy.SmokeTest;
@@ -64,7 +63,7 @@ public final class KeybindProfilesLegacy {
 			return "could not create a profile";
 		}
 
-		McKeys.setCode(jump, KeyCodes.code("key.keyboard.h"));
+		McKeys.setBoundKey(jump, "key.keyboard.h");
 		KeyBinding.resetMapping();
 		ProfileManager.syncActive();
 		ProfileManager.switchTo(start);

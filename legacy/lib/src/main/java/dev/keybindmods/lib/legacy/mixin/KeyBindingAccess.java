@@ -18,6 +18,11 @@ public interface KeyBindingAccess {
 	@Accessor("pressed")
 	void keybindmodslib$setPressed(boolean pressed);
 
+	//? if >=1.13 {
+	/*@Accessor("key")
+	net.minecraft.client.render.platform.InputConstants.Key keybindmodslib$getKey();
+	*///?}
+
 	//? if >=1.12 {
 	@Accessor("ALL")
 	static java.util.Map<String, KeyBinding> keybindmodslib$all() {

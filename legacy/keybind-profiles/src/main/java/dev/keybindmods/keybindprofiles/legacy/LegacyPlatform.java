@@ -2,7 +2,6 @@ package dev.keybindmods.keybindprofiles.legacy;
 
 import dev.keybindmods.keybindprofiles.core.Platform;
 import dev.keybindmods.lib.Log;
-import dev.keybindmods.lib.legacy.KeyCodes;
 import dev.keybindmods.lib.legacy.Mc;
 import dev.keybindmods.lib.legacy.McKeys;
 import java.io.File;
@@ -46,23 +45,17 @@ final class LegacyPlatform implements Platform {
 
 	@Override
 	public String defaultKey(final Object mapping) {
-		return KeyCodes.name(McKeys.defaultCode((KeyBinding)mapping));
+		return McKeys.defaultKey((KeyBinding)mapping);
 	}
 
 	@Override
 	public boolean hasKey(final String key) {
-		return KeyCodes.code(key) != null;
+		return McKeys.hasKey(key);
 	}
 
 	@Override
 	public boolean setBoundKey(final Object mapping, final String key) {
-		Integer code = KeyCodes.code(key);
-		if (code == null) {
-			return false;
-		}
-
-		McKeys.setCode((KeyBinding)mapping, code);
-		return true;
+		return McKeys.setBoundKey((KeyBinding)mapping, key);
 	}
 
 	@Override

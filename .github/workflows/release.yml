@@ -52,6 +52,10 @@ jobs:
       - name: Build every version
         run: ./gradlew build --no-parallel -Pmod_version="${TAG#v}"
 
+      - name: Build every version before 1.14 (Ornithe)
+        working-directory: legacy
+        run: ./gradlew build --no-parallel -Pmod_version="${TAG#v}"
+
       - name: Collect jars and builds.json
         run: python3 scripts/collect_release.py "${TAG#v}"
 

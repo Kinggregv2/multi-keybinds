@@ -1,7 +1,6 @@
 package dev.keybindmods.multikeybinds.legacy;
 
 import dev.keybindmods.lib.Log;
-import dev.keybindmods.lib.legacy.KeyCodes;
 import dev.keybindmods.lib.legacy.Mc;
 import dev.keybindmods.lib.legacy.McKeys;
 import dev.keybindmods.multikeybinds.core.Platform;
@@ -50,8 +49,7 @@ public final class LegacyPlatform implements Platform {
 
 	@Override
 	public boolean isKeyboardKeyDown(final String key) {
-		Integer code = KeyCodes.code(key);
-		return code != null && McKeys.isKeyboardKeyDown(code);
+		return McKeys.isKeyboardKeyDown(key);
 	}
 
 	@Override
