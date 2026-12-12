@@ -20,6 +20,13 @@ public interface KeyMappingAccess {
 	@Accessor("isDown")
 	void keybindmodslib$setDown(boolean down);
 
+	//? if <1.21.9 {
+	/*@Accessor("CATEGORY_SORT_ORDER")
+	static Map<String, Integer> keybindmodslib$categorySortOrder() {
+		throw new AssertionError();
+	}
+	*///?}
+
 	@Accessor("ALL")
 	static Map<String, KeyMapping> keybindmodslib$all() {
 		throw new AssertionError();

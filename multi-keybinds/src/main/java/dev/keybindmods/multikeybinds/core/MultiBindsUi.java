@@ -40,6 +40,11 @@ public final class MultiBindsUi extends UiScreen {
 		this.add(new Button(this.t("gui.done"), 150, this::close)).at(this.width / 2 + 4, y);
 	}
 
+	/** The picker that adds actions to {@code bind}. */
+	public UiScreen actionPicker(final MultiBind bind) {
+		return new ActionPickerUi(this, this.platform, bind);
+	}
+
 	/** Rebuilds the rows after the multi keybinds changed. */
 	public void rebuild() {
 		this.list.clear();

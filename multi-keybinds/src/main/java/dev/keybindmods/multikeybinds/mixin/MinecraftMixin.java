@@ -1,7 +1,6 @@
 package dev.keybindmods.multikeybinds.mixin;
 
 import dev.keybindmods.multikeybinds.MultiKeybinds;
-import dev.keybindmods.multikeybinds.core.MultiBindManager;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,6 +16,6 @@ public abstract class MinecraftMixin {
 
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void multikeybinds$tick(final CallbackInfo ci) {
-		MultiBindManager.tick();
+		MultiKeybinds.tick();
 	}
 }

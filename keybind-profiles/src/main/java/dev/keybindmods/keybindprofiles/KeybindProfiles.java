@@ -5,6 +5,7 @@ import dev.keybindmods.keybindprofiles.core.ProfileManager;
 import dev.keybindmods.keybindprofiles.core.ProfilesUi;
 import dev.keybindmods.lib.mc.Mc;
 import dev.keybindmods.lib.mc.McKeys;
+import dev.keybindmods.lib.mc.SmokeTest;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,7 +42,10 @@ public final class KeybindProfiles implements ClientModInitializer {
 	/** The game finished starting: every mod has registered its key mappings by now. */
 	public static void onClientStarted() {
 		ProfileManager.init(McPlatform.INSTANCE);
+		SmokeTest.register(new ProfilesUi(Mc.INSTANCE));
 	}
+
+	private static int tickCounter;
 
 	public static void openScreen(final Screen parent) {
 		Mc.open(new ProfilesUi(Mc.INSTANCE), parent);
@@ -53,6 +57,7 @@ public final class KeybindProfiles implements ClientModInitializer {
 
 	/** Called at the end of every client tick. */
 	public static void tick() {
+		SmokeTest.tick(++tickCounter);
 		if (nextKey == null || !ProfileManager.isReady()) {
 			return;
 		}

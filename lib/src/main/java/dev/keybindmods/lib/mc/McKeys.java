@@ -60,8 +60,20 @@ public final class McKeys {
 	public static KeyMapping newMapping(final String name, final String category, final String modId) {
 		//? if >=1.21.9 {
 		return new KeyMapping(name, InputConstants.UNKNOWN.getValue(), category(modId));
-		//?} else
-		/*return new KeyMapping(name, InputConstants.UNKNOWN.getValue(), category);*/
+		//?} else {
+		/*// Vanilla sorts the key list by category and fails on categories it does not know.
+		java.util.Map<String, Integer> order = KeyMappingAccess.keybindmodslib$categorySortOrder();
+		if (!order.containsKey(category)) {
+			int last = 0;
+			for (Integer index : order.values()) {
+				last = Math.max(last, index);
+			}
+
+			order.put(category, last + 1);
+		}
+
+		return new KeyMapping(name, InputConstants.UNKNOWN.getValue(), category);
+		*///?}
 	}
 
 	//? if >=1.21.9 {

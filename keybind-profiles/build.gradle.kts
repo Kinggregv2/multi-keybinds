@@ -37,6 +37,25 @@ dependencies {
         }
         include(project(lib))
     }
+
+    if (branch == "keybind-profiles") {
+        // runClient on keybind-profiles runs both mods together (used by the smoke test)
+        val multi = ":multi-keybinds:$mc"
+        if (unobfuscated) {
+            localRuntime(project(multi))
+        } else {
+            localRuntime(project(path = multi, configuration = "namedElements"))
+        }
+    }
+}
+
+loom {
+    runConfigs.all {
+        runDir = "../../../run/$mc"
+        if (providers.gradleProperty("smoketest").isPresent) {
+            vmArg("-Dkeybindmods.smoketest=true")
+        }
+    }
 }
 
 java {
