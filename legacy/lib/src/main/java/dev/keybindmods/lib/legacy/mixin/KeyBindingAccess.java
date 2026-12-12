@@ -1,6 +1,5 @@
 package dev.keybindmods.lib.legacy.mixin;
 
-import java.util.Map;
 import net.minecraft.client.options.KeyBinding;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -19,13 +18,20 @@ public interface KeyBindingAccess {
 	@Accessor("pressed")
 	void keybindmodslib$setPressed(boolean pressed);
 
+	//? if >=1.12 {
 	@Accessor("ALL")
-	static Map<String, KeyBinding> keybindmodslib$all() {
+	static java.util.Map<String, KeyBinding> keybindmodslib$all() {
 		throw new AssertionError();
 	}
 
 	@Accessor("CATEGORY_SORT_ORDER")
-	static Map<String, Integer> keybindmodslib$categorySortOrder() {
+	static java.util.Map<String, Integer> keybindmodslib$categorySortOrder() {
 		throw new AssertionError();
 	}
+	//?} else {
+	/*@Accessor("ALL")
+	static java.util.List<KeyBinding> keybindmodslib$all() {
+		throw new AssertionError();
+	}
+	*///?}
 }

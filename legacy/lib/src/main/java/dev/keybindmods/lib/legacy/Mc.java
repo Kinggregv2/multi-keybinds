@@ -9,7 +9,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.resource.language.I18n;
 
 /** The Minecraft-version-specific bits both mods share, for versions before 1.14. */
 public final class Mc implements Host {
@@ -36,20 +35,26 @@ public final class Mc implements Host {
 
 	/** Shows a short message above the hotbar. */
 	public static void showOverlay(final String text) {
+		//? if >=1.6 {
 		client().gui.setOverlayMessage(text, false);
+		//?} else
+		/*client().gui.getChat().addMessage(text);*/
 	}
 
 	// ---------------------------------------------------------------- Host
 
 	@Override
 	public String translate(final String key, final Object... args) {
-		String text = I18n.translate(key, args);
+		//? if >=1.6 {
+		String text = net.minecraft.client.resource.language.I18n.translate(key, args);
+		//?} else
+		/*String text = net.minecraft.locale.I18n.translate(key, args);*/
 		return text.equals(key) && Lang.get(key) != null ? Lang.format(key, args) : text;
 	}
 
 	@Override
 	public boolean hasTranslation(final String key) {
-		return I18n.hasTranslation(key) || Lang.get(key) != null;
+		return !this.translate(key).equals(key);
 	}
 
 	@Override

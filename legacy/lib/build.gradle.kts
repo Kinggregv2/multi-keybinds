@@ -30,6 +30,14 @@ sourceSets.main {
     }
 }
 
+repositories {
+    // Only Ornithe serves its mappings; asking Maven Central first just risks rate limits.
+    exclusiveContent {
+        forRepository { maven("https://maven.ornithemc.net/releases") }
+        filter { includeGroup("net.ornithemc") }
+    }
+}
+
 dependencies {
     minecraft("com.mojang:minecraft:$mc")
     mappings(ploceus.featherMappings(sc.properties["deps.feather"].toString()))
@@ -49,6 +57,10 @@ dependencies {
 loom {
     runConfigs.all {
         runDir = "../../../run/$mc"
+        if (mc.startsWith("1.7.")) {
+            // 1.7 refuses to start without it (the launcher normally passes it)
+            programArgs("--userProperties", "{}")
+        }
         if (providers.gradleProperty("smoketest").isPresent) {
             vmArg("-Dkeybindmods.smoketest=true")
         }
@@ -65,7 +77,7 @@ tasks {
     processResources {
         val props = mapOf(
             "version" to modVersion,
-            "minecraft" to sc.properties["mod.mc_compat"].toString(),
+            "minecraft" to sc.properties["mod.mc_compat"].toString().split(" ").joinToString(", ", "[", "]") { "\"$it\"" },
             "loader" to sc.properties["deps.fabric_loader"].toString(),
             "java" to "8",
             "java_level" to "JAVA_8",

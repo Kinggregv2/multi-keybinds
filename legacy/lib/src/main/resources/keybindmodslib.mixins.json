@@ -3,6 +3,7 @@
 	"package": "dev.keybindmods.lib.legacy.mixin",
 	"compatibilityLevel": "JAVA_8",
 	"client": [
+		"GameOptionsDefaults",
 		"KeyBindingAccess",
 		"LanguageFallback",
 		"ScreenAccess",

@@ -64,7 +64,7 @@ public final class KeybindProfilesLegacy {
 			return "could not create a profile";
 		}
 
-		jump.setKeyCode(KeyCodes.code("key.keyboard.h"));
+		McKeys.setCode(jump, KeyCodes.code("key.keyboard.h"));
 		KeyBinding.resetMapping();
 		ProfileManager.syncActive();
 		ProfileManager.switchTo(start);

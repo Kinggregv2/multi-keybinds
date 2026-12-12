@@ -4,6 +4,7 @@ import dev.keybindmods.keybindprofiles.core.Platform;
 import dev.keybindmods.lib.Log;
 import dev.keybindmods.lib.legacy.KeyCodes;
 import dev.keybindmods.lib.legacy.Mc;
+import dev.keybindmods.lib.legacy.McKeys;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,17 +36,17 @@ final class LegacyPlatform implements Platform {
 
 	@Override
 	public String id(final Object mapping) {
-		return ((KeyBinding)mapping).getName();
+		return McKeys.name((KeyBinding)mapping);
 	}
 
 	@Override
 	public String boundKey(final Object mapping) {
-		return KeyCodes.name(((KeyBinding)mapping).getKeyCode());
+		return McKeys.boundKey((KeyBinding)mapping);
 	}
 
 	@Override
 	public String defaultKey(final Object mapping) {
-		return KeyCodes.name(((KeyBinding)mapping).getDefaultKeyCode());
+		return KeyCodes.name(McKeys.defaultCode((KeyBinding)mapping));
 	}
 
 	@Override
@@ -60,7 +61,7 @@ final class LegacyPlatform implements Platform {
 			return false;
 		}
 
-		((KeyBinding)mapping).setKeyCode(code);
+		McKeys.setCode((KeyBinding)mapping, code);
 		return true;
 	}
 
@@ -75,7 +76,7 @@ final class LegacyPlatform implements Platform {
 		Mc.client().options.save();
 		if (Mc.screen() == null) {
 			// Pick held keys back up under the new binds so movement is not interrupted.
-			KeyBinding.setAll();
+			McKeys.setAll();
 		}
 	}
 

@@ -1,12 +1,15 @@
 package dev.keybindmods.lib.legacy;
 
 import dev.keybindmods.lib.legacy.mixin.KeyBindingAccess;
+import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.options.KeyBinding;
 import org.lwjgl.input.Keyboard;
 
 /** Key and key binding helpers for versions before 1.14. */
 public final class McKeys {
+	private static final Map<String, Integer> DEFAULTS = new HashMap<String, Integer>();
+
 	private McKeys() {
 	}
 
@@ -16,11 +19,61 @@ public final class McKeys {
 
 	/** The key binding registered under {@code name}, or {@code null}. */
 	public static KeyBinding get(final String name) {
+		//? if >=1.12 {
 		return KeyBindingAccess.keybindmodslib$all().get(name);
+		//?} else {
+		/*// The options' list, not KeyBinding.ALL: some versions create throwaway bindings that stay in ALL.
+		for (KeyBinding binding : Mc.client().options.keyBindings) {
+			if (name.equals(name(binding))) {
+				return binding;
+			}
+		}
+
+		return null;
+		*///?}
+	}
+
+	public static String name(final KeyBinding binding) {
+		//? if >=1.7 {
+		return binding.getName();
+		//?} else
+		/*return binding.name;*/
+	}
+
+	public static int code(final KeyBinding binding) {
+		//? if >=1.7 {
+		return binding.getKeyCode();
+		//?} else
+		/*return binding.keyCode;*/
+	}
+
+	public static void setCode(final KeyBinding binding, final int code) {
+		//? if >=1.7 {
+		binding.setKeyCode(code);
+		//?} else
+		/*binding.keyCode = code;*/
+	}
+
+	public static int defaultCode(final KeyBinding binding) {
+		//? if >=1.7 {
+		return binding.getDefaultKeyCode();
+		//?} else {
+		/*Integer code = DEFAULTS.get(name(binding));
+		return code != null ? code : Keyboard.KEY_NONE;
+		*///?}
+	}
+
+	/** Called before options.txt is read, while every binding still has its default key. */
+	public static void rememberDefaults(final KeyBinding[] bindings) {
+		for (KeyBinding binding : bindings) {
+			if (!DEFAULTS.containsKey(name(binding))) {
+				DEFAULTS.put(name(binding), code(binding));
+			}
+		}
 	}
 
 	public static String boundKey(final KeyBinding binding) {
-		return KeyCodes.name(binding.getKeyCode());
+		return KeyCodes.name(code(binding));
 	}
 
 	public static void click(final KeyBinding binding) {
@@ -36,8 +89,23 @@ public final class McKeys {
 		return ((KeyBindingAccess)binding).keybindmodslib$isPressed();
 	}
 
+	/** Presses every binding whose keyboard key is physically held (after binds changed). */
+	public static void setAll() {
+		//? if >=1.9 {
+		KeyBinding.setAll();
+		//?} else {
+		/*for (KeyBinding binding : Mc.client().options.keyBindings) {
+			int code = code(binding);
+			if (code > 0 && code < Keyboard.KEYBOARD_SIZE) {
+				setDown(binding, Keyboard.isKeyDown(code));
+			}
+		}
+		*///?}
+	}
+
 	/** A new, unbound key binding. */
 	public static KeyBinding newBinding(final String name, final String category) {
+		//? if >=1.12 {
 		// Vanilla sorts the key list by category and fails on categories it does not know.
 		Map<String, Integer> order = KeyBindingAccess.keybindmodslib$categorySortOrder();
 		if (!order.containsKey(category)) {
@@ -48,11 +116,26 @@ public final class McKeys {
 
 			order.put(category, last + 1);
 		}
+		//?}
 
+		//? if >=1.7 {
 		return new KeyBinding(name, Keyboard.KEY_NONE, category);
+		//?} else
+		/*return new KeyBinding(name, Keyboard.KEY_NONE);*/
+	}
+
+	/** Whether key bindings can be sorted into the order the controls screen shows them. */
+	public static boolean sortable() {
+		//? if >=1.7 {
+		return true;
+		//?} else
+		/*return false;*/
 	}
 
 	public static String categoryName(final KeyBinding binding) {
+		//? if >=1.7 {
 		return Mc.INSTANCE.translate(binding.getCategory());
+		//?} else
+		/*return "Minecraft";*/
 	}
 }

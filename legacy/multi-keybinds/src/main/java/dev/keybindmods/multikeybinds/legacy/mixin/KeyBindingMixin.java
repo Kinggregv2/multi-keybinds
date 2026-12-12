@@ -25,12 +25,14 @@ public abstract class KeyBindingMixin {
 		}
 	}
 
+	//? if >=1.9 {
 	@Inject(method = "setAll", at = @At("TAIL"))
 	private static void multikeybinds$setAll(final CallbackInfo ci) {
 		if (MultiKeybindsLegacy.isStarted()) {
 			MultiBindManager.onSetAll();
 		}
 	}
+	//?}
 
 	@Inject(method = "releaseAll", at = @At("TAIL"))
 	private static void multikeybinds$releaseAll(final CallbackInfo ci) {

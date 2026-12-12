@@ -67,10 +67,12 @@ public final class LegacyPlatform implements Platform {
 	@Override
 	public List<Action> actions() {
 		KeyBinding[] bindings = Mc.client().options.keyBindings.clone();
-		Arrays.sort(bindings);
+		if (McKeys.sortable()) {
+			Arrays.sort(bindings);
+		}
 		List<Action> actions = new ArrayList<Action>();
 		for (KeyBinding binding : bindings) {
-			actions.add(new Action(binding.getName(), Mc.INSTANCE.translate(binding.getName()), McKeys.categoryName(binding)));
+			actions.add(new Action(McKeys.name(binding), Mc.INSTANCE.translate(McKeys.name(binding)), McKeys.categoryName(binding)));
 		}
 
 		return actions;
