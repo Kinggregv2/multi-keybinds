@@ -1,10 +1,11 @@
 {
 	"required": true,
 	"package": "dev.keybindmods.multikeybinds.mixin",
-	"compatibilityLevel": "JAVA_25",
+	"compatibilityLevel": "${java_level}",
 	"client": [
-		"KeyMappingAccessor",
-		"KeyMappingMixin"
+		"KeyMappingMixin",
+		"MinecraftMixin",
+		"ScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

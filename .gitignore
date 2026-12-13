@@ -3,3 +3,8 @@ build/
 run/
 *.iml
 .idea/
+versions/
+*/versions/
+.kotlin/
+run/
+dist/

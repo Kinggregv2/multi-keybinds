@@ -1,6 +1,8 @@
 # Keybind Mods
 
-Two client-side Fabric mods for Minecraft 26.3. They work on their own and together.
+Two client-side mods for Minecraft. They work on their own and together, and they are built for every
+Fabric release from **1.14 to 26.4** (49 Minecraft versions). They need nothing but Fabric Loader:
+no Fabric API.
 
 ## Multi Keybinds
 
@@ -22,19 +24,49 @@ With Multi Keybinds installed, each profile also keeps its own multi keybinds.
 
 Saved in `config/keybindprofiles.json`.
 
-## Requirements
+## Sharing profiles between instances and versions
 
-Minecraft 26.3, Fabric Loader 0.20.1 or newer, Fabric API.
+Both files use the same format on every Minecraft version, so they can be copied or synced between
+instances (MC OS does this). On start, Keybind Profiles applies the active profile from the file, so a
+profile made in one instance shows up in the next. Key mappings and keys that a version does not have
+(a newer action, a mod that is not installed, a key older versions cannot bind) are kept in the file
+untouched, so a profile survives a trip through an older or newer version.
+
+## Downloads
+
+Each [release](../../releases) has one jar per mod and Minecraft version, named
+`multi-keybinds-<mod version>+<Minecraft version>-<loader>.jar` (and the same for `keybind-profiles`).
+`builds.json` in the release lists every Minecraft version with its files and SHA-512 checksums.
 
 ## Building
 
-Needs JDK 25.
+Needs JDK 25 (it compiles for older Java versions itself).
 
 ```
 ./gradlew build
 ```
 
-The jars end up in `multi-keybinds/build/libs` and `keybind-profiles/build/libs`.
+The jars end up in `multi-keybinds/versions/<Minecraft version>/build/libs` and the same under
+`keybind-profiles/`. `python3 scripts/collect_release.py <mod version>` gathers them into `dist/` with
+`builds.json`.
+
+### Layout
+
+- `lib/` — shared library, bundled inside both mods: settings files, the screens (drawn with a few
+  primitives so the same screens work on every version), and the thin layer that talks to each
+  Minecraft version.
+- `multi-keybinds/`, `keybind-profiles/` — the mods. Code under `core/` is plain Java with no Minecraft
+  classes; the rest is per-version glue.
+- Version differences are handled with [Stonecutter](https://stonecutter.kikugie.dev) comments
+  (`//? if >=1.20 {`). The list of versions lives in `versions.py`, which writes `settings.gradle.kts`
+  and `stonecutter.properties.toml`.
+
+### Smoke test
+
+`./smoketest.sh 1.21.1 26.4 ...` starts the game for each version with both mods (headless, needs Xvfb
+and Mesa), opens every mod screen, checks that a multi keybind presses its actions and that profiles
+switch and keep other versions' keys, then quits and prints PASS or FAIL. `SMOKE_SHOTS=1` also saves a
+screenshot of each screen in `build/smoketest/`.
 
 ## Licence
 

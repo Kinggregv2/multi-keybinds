@@ -1,9 +1,11 @@
 {
 	"required": true,
 	"package": "dev.keybindmods.keybindprofiles.mixin",
-	"compatibilityLevel": "JAVA_25",
+	"compatibilityLevel": "${java_level}",
 	"client": [
-		"OptionsMixin"
+		"MinecraftMixin",
+		"OptionsMixin",
+		"ScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "dev.keybindmods.lib.mixin",
+	"compatibilityLevel": "${java_level}",
+	"client": [
+		"KeyMappingAccess",
+		"LanguageFallback",
+		"ScreenAccess"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
