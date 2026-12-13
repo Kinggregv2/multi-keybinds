@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "multikeybinds",
+	"version": "${version}",
+	"name": "Multi Keybinds",
+	"description": "Lets one key or mouse button activate any number of actions, at once or in sequence with repeats and delays, without unbinding the actions' own keys.",
+	"authors": [],
+	"license": "GPL-3.0-or-later",
+	"environment": "client",
+	"mixins": [
+		"multikeybinds.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loader}",
+		"minecraft": ${minecraft},
+		"java": ">=${java}",
+		"keybindmodslib": "*"
+	},
+	"suggests": {
+		"keybindprofiles": "*"
+	}
+}

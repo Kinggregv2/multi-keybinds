@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "dev.keybindmods.multikeybinds.legacy.mixin",
+	"compatibilityLevel": "JAVA_8",
+	"client": [
+		"KeyBindingMixin",
+		"MinecraftMixin",
+		"ScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,8 +1,14 @@
 # Keybind Mods
 
 Two client-side mods for Minecraft. They work on their own and together, and they are built for every
-Fabric release from **1.14 to 26.4** (49 Minecraft versions). They need nothing but Fabric Loader:
-no Fabric API.
+release from **1.3.1 to 26.4** (97 Minecraft versions). They need nothing but Fabric Loader: no Fabric
+API.
+
+- 1.14 – 26.4: [Fabric](https://fabricmc.net) (`-fabric` jars).
+- 1.3.1 – 1.13.2: [Ornithe](https://ornithemc.net), which is Fabric Loader for old versions (`-ornithe`
+  jars). Ornithe Standard Libraries are not needed.
+- Beta, alpha and classic are not supported yet: key binds there are only a name and a key, with no
+  shared press handling a mod can hook into.
 
 ## Multi Keybinds
 
@@ -47,8 +53,8 @@ Needs JDK 25 (it compiles for older Java versions itself).
 ```
 
 The jars end up in `multi-keybinds/versions/<Minecraft version>/build/libs` and the same under
-`keybind-profiles/`. `python3 scripts/collect_release.py <mod version>` gathers them into `dist/` with
-`builds.json`.
+`keybind-profiles/`. Versions before 1.14 are a separate build: run `./gradlew build` in `legacy/` too.
+`python3 scripts/collect_release.py <mod version>` gathers both into `dist/` with `builds.json`.
 
 ### Layout
 
@@ -60,11 +66,13 @@ The jars end up in `multi-keybinds/versions/<Minecraft version>/build/libs` and 
 - Version differences are handled with [Stonecutter](https://stonecutter.kikugie.dev) comments
   (`//? if >=1.20 {`). The list of versions lives in `versions.py`, which writes `settings.gradle.kts`
   and `stonecutter.properties.toml`.
+- `legacy/` — the Ornithe build for 1.3.1 – 1.13.2. It compiles the same `core/` code and shared screens
+  with its own per-version glue (`legacy` packages) and its own `versions.py`.
 
 ### Smoke test
 
-`./smoketest.sh 1.21.1 26.4 ...` starts the game for each version with both mods (headless, needs Xvfb
-and Mesa), opens every mod screen, checks that a multi keybind presses its actions and that profiles
+`./smoketest.sh 1.21.1 26.4 1.8.9 ...` starts the game for each version with both mods (headless, needs
+Xvfb and Mesa; versions before 1.13 also need xrandr and a Java 8 runtime), opens every mod screen, checks that a multi keybind presses its actions and that profiles
 switch and keep other versions' keys, then quits and prints PASS or FAIL. `SMOKE_SHOTS=1` also saves a
 screenshot of each screen in `build/smoketest/`.
 
