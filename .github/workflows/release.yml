@@ -1,3 +1,5 @@
+# Every merge to main releases by itself: mod_version from gradle.properties, or, once that
+# one is out, the newest release with its last number raised (v1.2.0 -> v1.2.1).
 # Pushing a tag like v1.2.0 builds both mods for every supported Minecraft version and publishes a
 # release with one jar per mod and Minecraft version, plus builds.json listing them (read by MC OS).
 # Or, on GitHub: Actions → Release → "Run workflow", type the version (like 1.2.0) and run it.
@@ -5,6 +7,7 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -12,12 +15,15 @@ on:
         description: 'Version to release, like 1.2.0'
         required: true
 
+concurrency:
+  group: release
+
 permissions:
   contents: write
 
 env:
   # the tag being released: the pushed tag, or v<version> when started with "Run workflow"
-  TAG: ${{ github.event_name != 'workflow_dispatch' && github.ref_name || startsWith(inputs.version, 'v') && inputs.version || format('v{0}', inputs.version) }}
+  TAG: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && github.ref_name || github.event_name == 'workflow_dispatch' && (startsWith(inputs.version, 'v') && inputs.version || format('v{0}', inputs.version)) || '' }}
 
 jobs:
   release:
@@ -25,6 +31,22 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+
+      - name: Pick the version for a merge to main
+        if: env.TAG == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          if ! gh release view "v$base" >/dev/null 2>&1; then
+            tag=v$base
+          else
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' |
+                     grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -V | tail -1)
+            tag=v${latest%.*}.$(( ${latest##*.} + 1 ))
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "Version: $tag"
 
       - name: Check the version before building anything
         env:
